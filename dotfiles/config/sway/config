@@ -13,19 +13,23 @@ set $left h
 set $down j
 set $up k
 set $right l
-# Your preferred terminal emulator
-set $term foot
+# $term is set per machine, in hosts/<hostname>.conf (included below).
 # Your preferred application launcher
 # Note: pass the final command to swaymsg so that the resulting window can be opened
 # on the original workspace that the command was run on.
 set $menu wofi --show drun
+
+# Machine-specific settings live in hosts/<hostname>.conf, one file per machine.
+# Every hosts/ file is kept on every machine; sway reads only its own.
+# Each one MUST set $term and the wallpaper, and holds the brightness keys.
+include ~/.config/sway/hosts/$(hostname).conf
 
 include /etc/sway/config-vars.d/*
 
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /usr/share/backgrounds/sway/)
-output * bg /home/adam/.local/share/backgrounds/2023-07-08-23-48-05-PXL_20220525_111527965.MP.jpg fill
+# The wallpaper is set per machine, in hosts/<hostname>.conf.
 #
 # Example configuration:
 #
@@ -36,7 +40,7 @@ output * bg /home/adam/.local/share/backgrounds/2023-07-08-23-48-05-PXL_20220525
 ### Window rules
 
 # Beeper always lives in the scratchpad as a floating window.
-# $mod+minus toggles it, $mod+Shift+minus sends it back.
+# $mod+minus shows/hides all scratchpad windows (Beeper included), $mod+Shift+minus hides any window.
 # NOTE: app_id only. A [class="..."] rule here would match every native
 # Wayland window (they have no class) and vacuum the workspace into the
 # scratchpad.
@@ -101,6 +105,12 @@ input type:touchpad {
     # Start a terminal
     bindsym $mod+Return exec $term
 
+    # Herdr (Omarchy: Super+Ctrl+Return attaches to the persistent session,
+    # Super+Ctrl+K lists its keybindings). Absolute path: sway's PATH lacks ~/.local/bin.
+    bindsym $mod+Ctrl+Return exec $term /home/adam/.local/bin/herdr
+    bindsym $mod+Ctrl+k exec /home/adam/.local/bin/herdr-keybindings
+    for_window [app_id="herdr-keybindings"] floating enable, resize set 800 600
+
     # Kill focused window
     bindsym $mod+Shift+q kill
 
@@ -129,21 +139,8 @@ input type:touchpad {
     bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
     bindsym XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
 
-    # === Brightness controls ===
-    # MacBook: Fn+F1/F2 sends raw F1/F2 keycodes
-    bindsym F1 exec brightnessctl set 5%-
-    bindsym F2 exec brightnessctl set 5%+
-    # ThinkPad/Generic: Standard XF86 brightness keys
-    bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
-    bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
-
-    # === Keyboard backlight ===
-    # MacBook: spi::kbd_backlight (via Fn+F5/F6 raw keycodes)
-    bindsym F5 exec brightnessctl -d spi::kbd_backlight set 5%-
-    bindsym F6 exec brightnessctl -d spi::kbd_backlight set 5%+
-    # ThinkPad: tpacpi::kbd_backlight (toggles 0/1/2 levels)
-    bindsym XF86KbdBrightnessDown exec brightnessctl -d tpacpi::kbd_backlight set 1-
-    bindsym XF86KbdBrightnessUp exec brightnessctl -d tpacpi::kbd_backlight set 1+
+    # === Brightness and keyboard backlight ===
+    # Per machine: see hosts/<hostname>.conf.
 
 #
 # Moving around:
@@ -232,7 +229,9 @@ input type:touchpad {
 
     # Show the next scratchpad window or hide the focused scratchpad window.
     # If there are multiple scratchpad windows, this command cycles through them.
-    bindsym $mod+minus scratchpad show
+    bindsym $mod+minus exec ~/.config/sway/scratchpad-toggle.sh
+    # Cycle scratchpad windows one at a time
+    bindsym $mod+Ctrl+minus scratchpad show
 #
 # Resizing containers:
 #
@@ -299,3 +298,45 @@ bar {
 bindsym Print exec grim -g "$(slurp)" ~/Obrazy/screenshot_$(date +%Y%m%d_%H%M%S).png
 
 include /etc/sway/config.d/*
+
+### Autostart
+exec mako
+exec ~/bin/soundviz
+exec ~/bin/claudeusage
+
+# Focus changes on click / keys only. With "yes" a Brave link-hover bubble left
+# over a terminal tab stole keyboard focus whenever the cursor sat on it.
+focus_follows_mouse no
+
+
+# voice dictation (push-to-talk): $mod+t start/stop, $mod+Shift+t cancel
+bindsym $mod+t exec ~/.local/bin/dictate
+bindsym $mod+Shift+t exec ~/.local/bin/dictate --abort
+
+### Lock, idle, Wi-Fi tray, media keys (added 2026-10-28)
+# Lock after 5 min idle, screen off after 10, and always lock before sleep --
+# that covers the lid and the power key, which logind turns into suspend.
+exec swayidle -w \
+    timeout 300 'swaylock -f -c 000000' \
+    timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f -c 000000'
+# Don't lock in the middle of a fullscreen video.
+for_window [app_id=".*"] inhibit_idle fullscreen
+for_window [class=".*"] inhibit_idle fullscreen
+# Lock now.
+bindsym $mod+Escape exec swaylock -f -c 000000
+
+# Wi-Fi icon in the bar's tray (--indicator is what swaybar's tray needs).
+exec nm-applet --indicator
+
+# Media keys. Need playerctl: sudo apt install playerctl
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioPause exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+
+# Shows the password dialog when an app asks for admin rights.
+exec /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
+
+# Tell systemd/D-Bus this is sway, or the screen-share portal (wlr) is never chosen.
+exec dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP=sway XDG_SESSION_DESKTOP=sway

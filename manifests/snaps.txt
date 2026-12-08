@@ -4,6 +4,7 @@ audacity
 brave
 chromium
 code
+core26
 cups
 ferdium
 firefox

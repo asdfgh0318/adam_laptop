@@ -1,6 +1,13 @@
+# ---- bashrc additions (captured by backup-dotfiles.sh) ----
+export PATH="$HOME/.local/bin:$PATH"
 # ---- adam's .bashrc additions (from the Precision 5520) ----
 
-alias emacs="emacsclient -c -a 'emacs'"
+alias emacs="emacsclient -t -a ''"   # terminal frame; starts the daemon if none is running
+
+# Multi-account Claude Code — second account uses an isolated config dir
+# (~/.claude1: own auth, sessions, MCP, skills, plugins). Config mirrored
+# from ~/.claude with ~/claude-code-setup/scripts/sync-config.sh.
+alias claude1='CLAUDE_CONFIG_DIR=~/.claude1 claude'
 
 export EDITOR="emacs -nw"
 export PATH="$HOME/bin:$HOME/.config/emacs/bin:$PATH"
@@ -44,3 +51,9 @@ go() {
     exit
 }
 # -----------------------------------------------------------------------
+
+# herdr helpers (Omarchy-style)
+[ -f ~/.config/bash/herdr.sh ] && . ~/.config/bash/herdr.sh
+
+# parity: live overview of all machines (add machines, send setup)
+alias setup='parity watch'

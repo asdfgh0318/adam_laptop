@@ -20,6 +20,9 @@ while true; do
     # Brightness (updates every cycle - 0.1s)
     bright=$(brightnessctl -m 2>/dev/null | cut -d',' -f4 | tr -d '%')%
 
+    # Sound visualizer (written by ~/bin/soundviz every ~23 ms)
+    viz=$(cat "${XDG_RUNTIME_DIR:-/tmp}/soundviz" 2>/dev/null)
+
     # Date/time (updates every cycle)
     datetime=$(date +'%Y-%m-%d %H:%M:%S')
 
@@ -53,10 +56,13 @@ while true; do
 
         # CPU load
         load=$(cut -d' ' -f1 /proc/loadavg)
+
+        # Claude limits (written by ~/bin/claudeusage every 20 s)
+        claude=$(cat "${XDG_RUNTIME_DIR:-/tmp}/claudeusage" 2>/dev/null)
     fi
 
     # Output with btop-style colors
-    echo "<span color='#00ffff'>VOL: $vol$muted</span> | <span color='#ffaa00'>BRI: $bright</span> | <span color='#00ff00'>W: $wifi_ssid</span> | <span color='#ffff00'>BAT: $bat_icon$bat_cap% ${bat_volt}V</span> | <span color='#ff00ff'>DISK: $disk</span> | <span color='#33aaff'>MEM: $mem</span> | <span color='#ff5555'>CPU: $load</span> | <span color='#ffffff'>$datetime</span>"
+    echo "${claude:+$claude  }<span color='#00ffff'>$viz VOL: $vol$muted</span> | <span color='#ffaa00'>BRI: $bright</span> | <span color='#00ff00'>W: $wifi_ssid</span> | <span color='#ffff00'>BAT: $bat_icon$bat_cap% ${bat_volt}V</span> | <span color='#ff00ff'>DISK: $disk</span> | <span color='#33aaff'>MEM: $mem</span> | <span color='#ff5555'>CPU: $load</span> | <span color='#ffffff'>$datetime</span>"
 
     sleep 0.1
     counter=$(( (counter + 1) % 10 ))

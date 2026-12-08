@@ -1,5 +1,6 @@
 acpi
 acpi-call-dkms
+admesh
 aisleriot
 alacritty
 aladin
@@ -222,6 +223,7 @@ libmotif-dev
 libnotify-bin
 libnss-mdns
 libosmesa6-dev
+libotf1
 libpam-fprintd
 libpam-gnome-keyring
 libpam-sss
@@ -261,6 +263,7 @@ mokutil
 mono-complete
 mono-devel
 mono-runtime
+mosh
 mousetweaks
 mupdf
 mythes-en-us
@@ -283,6 +286,7 @@ npm
 ntfs-3g
 nvtop
 openprinting-ppds
+openscad
 openssh-server
 openvpn
 openvpn3
@@ -299,8 +303,10 @@ pipenv
 pipewire-audio
 pkgconf
 pkg-config
+playerctl
 playonlinux
 plymouth-theme-spinner
+policykit-1-gnome
 policykit-desktop-privileges
 printer-driver-brlaser
 printer-driver-c2esp
@@ -313,8 +319,13 @@ printer-driver-pxljr
 printer-driver-sag-gdi
 printer-driver-splix
 python3.12-venv
+python3-netifaces
+python3-pip
 python3-pydrive
+qt6-wayland
 qtcreator
+qtwayland5
+qutebrowser
 ranger
 realvnc-vnc-viewer
 remmina
@@ -391,10 +402,13 @@ wireshark
 wl-clipboard
 wofi
 wpasupplicant
+wsdd
+wtype
 wxtoimg:i386
 xcursor-themes
 xdg-desktop-portal
 xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
 xdg-user-dirs
 xdg-user-dirs-gtk
 xdg-utils
